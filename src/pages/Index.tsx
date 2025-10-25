@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import AboutPage from '@/components/AboutPage';
 import { ToastProvider } from '@/components/ui/toast';
 import Cities from '@/components/Cities';
+import Services from '@/components/Services';
 import BMDLoginPage from '@/components/BMDLoginPage';
 import Ecommerce from '@/components/Ecommerce';
 import Pourqoi from '@/components/StatsSection';
@@ -30,6 +31,8 @@ const Index = () => {
         <StatsSection/>
 
         <ServicesSection />
+       
+         <Services/>
         <Cities/>
         <Ecommerce/><br /><br />
        
