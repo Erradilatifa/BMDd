@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin BMD</title>
+    <style>
+        body { font-family: Arial; margin: 40px; background: #f0f8ff; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h1 { color: #10B981; text-align: center; margin-bottom: 30px; }
+        .controls { text-align: center; margin-bottom: 30px; }
+        button { background: #10B981; color: white; border: none; padding: 12px 24px; margin: 10px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #059669; }
+        .card { background: #f9f9f9; padding: 20px; margin: 15px 0; border-radius: 8px; border-left: 5px solid #10B981; }
+        .loading { text-align: center; padding: 40px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Dashboard Admin BMD Delivery</h1>
+        <div class="controls">
+            <button onclick="testAPI()">🧪 Tester API</button>
+            <button onclick="loadOrders()">📦 Commandes</button>
+            <button onclick="createTestOrder()">➕ Test Commande</button>
+            <button onclick="loadStats()">📊 Statistiques</button>
+        </div>
+        <div id="content">
+            <div class="loading">👋 Bienvenue! Cliquez sur un bouton pour commencer</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        async function testAPI() {
+            try {
+                showLoading('Test de l\'API en cours...');
+                const response = await fetch(`${API_BASE}/test`);
+                const data = await response.json();
+                document.getElementById('content').innerHTML = `
+                    <div class="card">
+                        <h2>✅ API Fonctionne!</h2>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                        <p><strong>Timestamp:</strong> ${data.timestamp}</p>
+                    </div>
+                `;
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                showLoading('Chargement des commandes...');
+                const response = await fetch(`${API_BASE}/admin/orders`);
+                const data = await response.json();
+                
+                let html = '<h2>📦 Commandes Récentes</h2>';
+                
+                if (data.data && data.data.orders && data.data.orders.length > 0) {
+                    data.data.orders.forEach(order => {
+                        html += `
+                            <div class="card">
+                                <h3>${order.orderNumber}</h3>
+                                <p><strong>👤 Client:</strong> ${order.recipientName}</p>
+                                <p><strong>📞 Téléphone:</strong> ${order.recipientPhone}</p>
+                                <p><strong>🏠 Ville:</strong> ${order.city}</p>
+                                <p><strong>📦 Type:</strong> ${order.packageType}</p>
+                                <p><strong>⚖️ Poids:</strong> ${order.weight} kg</p>
+                                <p><strong>🔄 Statut:</strong> ${order.status}</p>
+                                <p><strong>📅 Date:</strong> ${new Date(order.createdAt).toLocaleString()}</p>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html = '<div class="card"><p>📭 Aucune commande trouvée. Créez une commande test!</p></div>';
+                }
+                
+                document.getElementById('content').innerHTML = html;
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        async function createTestOrder() {
+            try {
+                showLoading('Création de la commande test...');
+                const response = await fetch(`${API_BASE}/admin/orders/test`, { 
+                    method: 'POST' 
+                });
+                const data = await response.json();
+                
+                document.getElementById('content').innerHTML = `
+                    <div class="card">
+                        <h2>✅ Commande Test Créée!</h2>
+                        <p><strong>Numéro:</strong> ${data.data.order.orderNumber}</p>
+                        <p><strong>Client:</strong> ${data.data.order.recipientName}</p>
+                        <p><strong>Téléphone:</strong> ${data.data.order.recipientPhone}</p>
+                        <p><strong>Statut:</strong> ${data.data.order.status}</p>
+                    </div>
+                `;
+                
+                // Recharger les commandes après 2 secondes
+                setTimeout(loadOrders, 2000);
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                showLoading('Chargement des statistiques...');
+                const ordersResponse = await fetch(`${API_BASE}/admin/orders`);
+                const ordersData = await ordersResponse.json();
+                
+                const usersResponse = await fetch(`${API_BASE}/users`);
+                const usersData = await usersResponse.json();
+                
+                const totalOrders = ordersData.data ? ordersData.data.orders.length : 0;
+                const totalClients = usersData.data ? usersData.data.users.length : 0;
+                
+                document.getElementById('content').innerHTML = `
+                    <h2>📊 Statistiques</h2>
+                    <div class="card">
+                        <h3>📦 Commandes Total: ${totalOrders}</h3>
+                        <h3>👥 Clients Total: ${totalClients}</h3>
+                        <h3>🕒 Dernière mise à jour: ${new Date().toLocaleString()}</h3>
+                    </div>
+                `;
+            } catch (error) {
+                showError(error);
+            }
+        }
+
+        function showLoading(message = 'Chargement...') {
+            document.getElementById('content').innerHTML = `
+                <div class="loading">⏳ ${message}</div>
+            `;
+        }
+
+        function showError(error) {
+            document.getElementById('content').innerHTML = `
+                <div class="card" style="border-left-color: #EF4444;">
+                    <h2 style="color: #EF4444;">❌ Erreur</h2>
+                    <p><strong>Message:</strong> ${error.message}</p>
+                    <p>Vérifiez que le serveur backend est démarré sur le port 5000.</p>
+                </div>
+            `;
+        }
+
+        // Tester l'API au chargement de la page
+        testAPI();
+    </script>
+</body>
+</html>

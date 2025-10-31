@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 
 const BMDWebsite = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -18,7 +19,7 @@ const BMDWebsite = () => {
   // Écran de chargement avec animation du scooter
   if (isLoading) {
     return (
-      <div className="fixed inset-0 bg-white flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-white flex items-center justify-center z-50" >
         <div className="text-center">
           {/* Animation du scooter en cercle */}
           <div className="relative w-80 h-80 mx-auto">
@@ -96,9 +97,9 @@ const BMDWebsite = () => {
               </p>
                 
               <div className="flex flex-wrap gap-4 mt-6">
-                <button className="bg-amber-500 hover:bg-amber-600 px-6 py-3 text-lg font-semibold text-white shadow-lg hover:shadow-amber-500/30 transition-all rounded-lg">
+                <Link to="/contact" className="bg-amber-500 hover:bg-amber-600 px-6 py-3 text-lg font-semibold text-white shadow-lg hover:shadow-amber-500/30 transition-all rounded-lg">
                   Livrer avec BMD
-                </button>
+                </Link>
                 <button className="px-6 py-3 text-lg border-2 border-white text-white hover:bg-white/10 rounded-lg transition-all">
                   CONNEXION
                 </button>
